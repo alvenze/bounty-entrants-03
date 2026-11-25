@@ -21,6 +21,7 @@ import { join } from 'node:path';
 
 const MAX_FILE_BYTES = 16384;
 const MAX_BOUNTIES = 100;
+const MAX_ITEM_CHARS = 2048;
 
 const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -59,6 +60,12 @@ if ('url' in file) {
 if (file.bounties.length < 1 || file.bounties.length > MAX_BOUNTIES) {
   console.error(`BOUNTY.json names ${file.bounties.length} bounties; the gate wants 1 to ${MAX_BOUNTIES}`);
   process.exit(1);
+}
+for (const [index, item] of file.bounties.entries()) {
+  if (typeof item !== 'string' || item.length === 0 || item.length > MAX_ITEM_CHARS) {
+    console.error(`bounties[${index}] is not a bounty address, slug or id of at most ${MAX_ITEM_CHARS} characters`);
+    process.exit(1);
+  }
 }
 
 mkdirSync(outputDir, { recursive: true });
